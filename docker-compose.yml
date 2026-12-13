@@ -12,7 +12,7 @@ services:
       - "80:80"
       - "443:443"
     environment:
-      DOMAIN: ${DOMAIN:-http://localhost}
+      DOMAIN: {http://demo.abhishekpathak.site}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
