@@ -1,0 +1,33 @@
+name: Deploy ProfileConnect
+on:
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Prepare env and run tests in Docker
+        run: |
+          cp .env.example .env
+          docker compose run --rm --build --no-deps web python -m pytest -q
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy over SSH
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST || secrets.AWS_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER || secrets.AWS_USER }}
+          SSH_KEY: ${{ secrets.SSH_KEY || secrets.AWS_SSH_KEY }}
+        run: |
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || [ -z "$SSH_KEY" ]; then
+            echo "Missing SSH_HOST/AWS_HOST, SSH_USER/AWS_USER, or SSH_KEY/AWS_SSH_KEY secret"
+            exit 1
+          fi
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh -i ~/.ssh/id_rsa -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST" "{ cd ~/profileconnect 2>/dev/null || cd ~/demo_profile; } && git pull --ff-only && docker compose up -d --build"

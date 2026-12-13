@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="mb-4">
+  <h1 class="h2 mb-1">{{ profile.name }}</h1>
+  <p class="text-body-secondary mb-2">{{ profile.role }}</p>
+  <p class="mb-3">{{ profile.bio }}</p>
+  <a href="#connect" class="btn btn-primary">Connect with me</a>
+</section>
+<section class="mb-4">
+  <h2 class="h5 mb-2">Skills</h2>
+  <div class="d-flex flex-wrap gap-2">
+    {% for skill in skills %}
+      <span class="badge text-bg-secondary">{{ skill }}</span>
+    {% endfor %}
+  </div>
+</section>
+<section class="mb-5">
+  <h2 class="h5 mb-3">Projects</h2>
+  <div class="row g-3">
+    {% for project in projects %}
+      <div class="col-md-6">
+        <div class="card h-100">
+          <div class="card-body">
+            <h3 class="h6 card-title">{{ project.title }}</h3>
+            <p class="card-text text-body-secondary mb-0">{{ project.desc }}</p>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+<section id="connect" class="form-box">
+  <h2 class="h5 mb-3">Connect</h2>
+  <form action="{{ url_for('connect') }}" method="post">
+    <div class="mb-3">
+      <label for="name" class="form-label">Name</label>
+      <input id="name" name="name" type="text" class="form-control" maxlength="60" required>
+    </div>
+    <div class="mb-3">
+      <label for="email" class="form-label">Email</label>
+      <input id="email" name="email" type="email" class="form-control" maxlength="120" required>
+    </div>
+    <div class="mb-3">
+      <label for="message" class="form-label">Message</label>
+      <textarea id="message" name="message" class="form-control" rows="3" maxlength="500" required></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Send</button>
+  </form>
+</section>
+{% endblock %}

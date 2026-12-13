@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Inbox - ProfileConnect{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Requests ({{ requests|length }})</h1>
+{% if requests %}
+  <div class="d-flex flex-column gap-3">
+    {% for req in requests %}
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <div>
+              <strong>{{ req.name }}</strong>
+              <span class="text-body-secondary">&middot;</span>
+              <a href="mailto:{{ req.email }}">{{ req.email }}</a>
+              <div class="small text-body-secondary">{{ req.created_at }} UTC</div>
+            </div>
+            <form action="{{ url_for('delete_request', request_id=req.id) }}" method="post">
+              <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+            </form>
+          </div>
+          <p class="mb-0">{{ req.message }}</p>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p class="text-body-secondary">No requests yet</p>
+{% endif %}
+{% endblock %}
